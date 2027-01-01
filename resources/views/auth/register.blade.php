@@ -10,10 +10,10 @@
         </div>
 
          <div class="mt-4">
-            <x-input-label for="university" :value="__('University')" />
-            <x-text-input id="university" class="block mt-1 w-full" type="text" name="name" :value="old('name')" required autofocus autocomplete="name" />
-            <x-input-error :messages="$errors->get('university')" class="mt-2" />
-        </div>
+    <x-input-label for="university" :value="__('University')" />
+    <x-text-input id="university" class="block mt-1 w-full" type="text" name="university" :value="old('university')" required />
+    <x-input-error :messages="$errors->get('university')" class="mt-2" />
+</div>
 
         <!-- Email Address -->
         <div class="mt-4">
