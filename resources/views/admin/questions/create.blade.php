@@ -1,51 +1,57 @@
 <x-app-layout>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            Questions
-        </h2>
-    </x-slot>
+    <div class="max-w-3xl mx-auto p-6">
+        <h1 class="text-2xl font-bold mb-4">Add Question</h1>
 
-    <div class="py-12">
-        <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
-            <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg p-6 text-gray-900">
-
-                @if (session('success'))
-                    <p class="mb-4 text-green-700">{{ session('success') }}</p>
-                @endif
-
-                <a href="{{ route('admin.questions.create') }}" class="inline-block mb-4 px-4 py-2 bg-gray-800 text-white rounded-md">
-                    Add Question
-                </a>
-
-                <table class="min-w-full border border-gray-300">
-                    <thead class="bg-gray-200">
-                        <tr>
-                            <th class="border px-4 py-2 text-left">ID</th>
-                            <th class="border px-4 py-2 text-left">Subject</th>
-                            <th class="border px-4 py-2 text-left">Topic</th>
-                            <th class="border px-4 py-2 text-left">Question</th>
-                            <th class="border px-4 py-2 text-left">Answer</th>
-                            <th class="border px-4 py-2 text-left">Difficulty</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse ($questions as $question)
-                            <tr>
-                                <td class="border px-4 py-2">{{ $question->id }}</td>
-                                <td class="border px-4 py-2">{{ $question->subject }}</td>
-                                <td class="border px-4 py-2">{{ $question->topic }}</td>
-                                <td class="border px-4 py-2">{{ \Illuminate\Support\Str::limit($question->question_text, 60) }}</td>
-                                <td class="border px-4 py-2">{{ $question->correct_option }}</td>
-                                <td class="border px-4 py-2">{{ $question->difficulty }}</td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="6" class="border px-4 py-2 text-center text-gray-500">No questions yet.</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
+        @if ($errors->any())
+            <div class="mb-4 text-red-600">
+                @foreach ($errors->all() as $error)
+                    <p>{{ $error }}</p>
+                @endforeach
             </div>
-        </div>
+        @endif
+
+        <form method="POST" action="{{ route('admin.questions.store') }}" class="bg-white rounded-lg shadow p-6 space-y-4">
+            @csrf
+
+            <label class="block">Subject
+                <select name="subject" class="block w-full rounded-md border-gray-300" required>
+                    @foreach (['OOP', 'DSA', 'PF'] as $subject)
+                        <option value="{{ $subject }}" @selected(old('subject') === $subject)>{{ $subject }}</option>
+                    @endforeach
+                </select>
+            </label>
+
+            <label class="block">Topic
+                <input name="topic" value="{{ old('topic') }}" class="block w-full rounded-md border-gray-300" required>
+            </label>
+
+            <label class="block">Question
+                <textarea name="question_text" class="block w-full rounded-md border-gray-300" required>{{ old('question_text') }}</textarea>
+            </label>
+
+            @foreach (['a', 'b', 'c', 'd'] as $letter)
+                <label class="block">Option {{ strtoupper($letter) }}
+                    <input name="option_{{ $letter }}" value="{{ old('option_'.$letter) }}" class="block w-full rounded-md border-gray-300" required>
+                </label>
+            @endforeach
+
+            <label class="block">Correct option
+                <select name="correct_option" class="block w-full rounded-md border-gray-300" required>
+                    @foreach (['A', 'B', 'C', 'D'] as $option)
+                        <option value="{{ $option }}" @selected(old('correct_option') === $option)>{{ $option }}</option>
+                    @endforeach
+                </select>
+            </label>
+
+            <label class="block">Difficulty (800 to 1250)
+                <input type="number" name="difficulty" min="800" max="1250" value="{{ old('difficulty', 1000) }}" class="block w-full rounded-md border-gray-300" required>
+            </label>
+
+            <label class="block">Explanation
+                <textarea name="explanation" class="block w-full rounded-md border-gray-300">{{ old('explanation') }}</textarea>
+            </label>
+
+            <x-primary-button>Save question</x-primary-button>
+        </form>
     </div>
 </x-app-layout>
